@@ -57,3 +57,31 @@ uvicorn app.main:create_app --factory --reload
 In Swagger UI, call `POST /auth/login`, click **Authorize** and paste the
 `access_token`.
 
+## 5. API summary
+
+| Method | Endpoint | Auth | Success |
+|--------|----------|------|---------|
+| POST | `/auth/register` | – | 201 public user |
+| POST | `/auth/login` | – | 200 `{access_token, token_type, expires_in}` |
+| POST | `/posts` | Bearer | 201 post |
+| GET | `/posts?topic=Tech&status=Live` | Bearer | 200 list of posts |
+| GET | `/posts/{post_id}` | Bearer | 200 post |
+| PUT | `/posts/{post_id}/reaction` | Bearer | 200 `{post_id, likes, dislikes, your_reaction}` |
+| POST | `/posts/{post_id}/comments` | Bearer | 201 comment |
+| GET | `/topics/{topic}/most-active` | Bearer | 200 list of 0 or 1 post |
+| GET | `/health` | – | 200 health status |
+
+Errors: 401 auth, 403 self-reaction, 404 not found, 409 duplicate email or
+expired post, 422 invalid data. Request/response schemas and examples are in `/docs`.
+
+## 6. Tests
+
+```bash
+python -m pytest            # everything
+python -m pytest -m unit    # unit tests only
+python -m pytest -m api     # API integration tests only
+```
+
+Tests need no cloud access. Each test uses its own temporary SQLite file and a
+controllable clock. Requirement mapping: [`docs/test-matrix.md`](docs/test-matrix.md).
+
