@@ -9,7 +9,7 @@ readable but accept no new reactions or comments.
 JWT bearer authentication (PyJWT, bcrypt), pytest with FastAPI `TestClient`,
 Docker / Docker Hub, Google Kubernetes Engine.
 
-Docker Hub image: `DOCKERHUB_USERNAME/piazza:1.0.0` (update with your username, tags and digests)
+Docker Hub image: `khaled9997/piazza:1.0.0` (update with your username, tags and digests)
 
 ---
 
@@ -84,4 +84,39 @@ python -m pytest -m api     # API integration tests only
 
 Tests need no cloud access. Each test uses its own temporary SQLite file and a
 controllable clock. Requirement mapping: [`docs/test-matrix.md`](docs/test-matrix.md).
+
+## 7. Docker
+
+```bash
+docker build -t khaled9997/piazza:1.0.0 .
+docker volume create piazza-data
+docker run -d --name piazza -p 8000:8000 \
+  -e PIAZZA_JWT_SECRET="$(openssl rand -hex 32)" \
+  -v piazza-data:/data \
+  khaled9997/piazza:1.0.0
+curl http://localhost:8000/health
+```
+
+Publish (on Apple Silicon add `--platform linux/amd64` via `docker buildx`, see below):
+
+```bash
+docker login
+docker push khaled9997/piazza:1.0.0
+# or, cross-platform:
+docker buildx build --platform linux/amd64 -t khaled9997/piazza:1.0.0 --push .
+docker buildx imagetools inspect khaled9997/piazza:1.0.0   # shows the digest
+```
+
+### Run on the GCP VM
+
+```bash
+# on the VM
+docker pull khaled9997/piazza:1.0.0
+docker volume create piazza-data
+docker run -d --name piazza --restart unless-stopped -p 8000:8000 \
+  -e PIAZZA_JWT_SECRET="<your-secret>" -v piazza-data:/data \
+  khaled9997/piazza:1.0.0
+# from your machine (firewall must allow tcp:8000)
+./scripts/smoke_test.sh http://VM_EXTERNAL_IP:8000
+```
 

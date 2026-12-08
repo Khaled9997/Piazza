@@ -1,0 +1,22 @@
+# Keep the image small and free of secrets, databases and test code
+.git
+.gitignore
+.venv
+venv
+__pycache__
+*.py[cod]
+.pytest_cache
+.env
+.env.*
+!.env.example
+*.db
+*.db-journal
+data/
+tests/
+evidence/
+docs/
+k8s/
+scripts/
+development-log.md
+Dockerfile
+.dockerignore

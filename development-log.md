@@ -64,11 +64,27 @@ what it was used for; keep prompts and outputs private.
   them and did the boundary experiment myself.
 
 ## Milestone 4 – Containerisation
-- **Date (UTC):**
-- **Work completed:**
-- **Key decision or problem:**
-- **Commits:**
-- **Sources / assistance:**
+- **Date (UTC):** 2026-12-08
+- **Work completed:** Added the Dockerfile (python:3.12.8-slim, cached
+  dependency layer, non-root user, database at /data, health check),
+  .dockerignore, a smoke-test script and Docker instructions in the README.
+  Built the image in Cloud Shell, tested it locally, and pushed
+  khaled9997/piazza:1.0.0 to Docker Hub (digest sha256:01692c4d923f54ea1092e
+  97ac91c8c624f7ca86517656258a173aa66eee35310). Ran it on a GCP VM (piazza-vm,
+  europe-west2-a) with a named volume piazza-data at /data; the smoke test
+  passed through the VM's external address. After removing and recreating the
+  container on the same volume, post 1 was still returned.
+- **Key decision or problem:** The JWT secret has no default in the image and
+  is passed at runtime, so no secret is baked into the image. The project's
+  original free-trial billing account was closed, so Compute Engine could not
+  be enabled; I redeemed the module's education coupon and linked the project
+  to the Billing Account for Education. After the demo the VM was stopped and
+  the firewall rule deleted to save credit.
+- **Commits:** (link added in the next commit)
+- **Sources / assistance:** Claude (Anthropic) wrote the Dockerfile and guided
+  the build, push and VM steps; I ran the commands and verified the results.
+  Week 5 and 6 lab material for the VM and Docker setup.
+
 
 ## Milestone 5 – Kubernetes deployment
 - **Date (UTC):**
