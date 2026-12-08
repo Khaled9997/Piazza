@@ -14,7 +14,7 @@ from . import __version__
 from .clock import Clock, SystemClock
 from .config import Settings, load_settings
 from .database import Base, make_engine, make_session_factory
-from .routers import auth, health
+from .routers import auth, health, posts, topics
 
 DESCRIPTION = """
 Piazza is a discussion API. Registered users publish posts under topics
@@ -46,5 +46,7 @@ def create_app(settings: Optional[Settings] = None, clock: Optional[Clock] = Non
     app.state.session_factory = make_session_factory(engine)
 
     app.include_router(auth.router)
+    app.include_router(posts.router)
+    app.include_router(topics.router)
     app.include_router(health.router)
     return app
