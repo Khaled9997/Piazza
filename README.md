@@ -120,3 +120,43 @@ docker run -d --name piazza --restart unless-stopped -p 8000:8000 \
 ./scripts/smoke_test.sh http://VM_EXTERNAL_IP:8000
 ```
 
+## 8. Kubernetes (GKE)
+
+```bash
+gcloud container clusters create piazza-cluster --zone europe-west2-a \
+  --num-nodes 1 --machine-type e2-medium
+gcloud container clusters get-credentials piazza-cluster --zone europe-west2-a
+
+kubectl create secret generic piazza-secret \
+  --from-literal=PIAZZA_JWT_SECRET="$(openssl rand -hex 32)"
+kubectl apply -f k8s/configmap.yaml -f k8s/pvc.yaml -f k8s/service.yaml
+sed "s#khaled9997#<your-dockerhub-username>#" k8s/deployment.yaml | kubectl apply -f -
+kubectl rollout status deployment/piazza
+kubectl get service piazza          # wait for EXTERNAL-IP
+./scripts/smoke_test.sh http://EXTERNAL_IP            # note the POST_ID
+```
+
+Pod replacement and update:
+
+```bash
+kubectl delete pod -l app=piazza
+kubectl get pods -w                                   # new Pod appears
+./scripts/smoke_test.sh http://EXTERNAL_IP POST_ID     # same post returned
+
+kubectl set image deployment/piazza piazza=khaled9997/piazza:1.1.0
+kubectl rollout status deployment/piazza
+curl http://EXTERNAL_IP/health                         # shows version 1.1.0
+./scripts/smoke_test.sh http://EXTERNAL_IP POST_ID
+```
+
+Cleanup:
+
+```bash
+kubectl delete -f k8s/service.yaml -f k8s/deployment.yaml -f k8s/pvc.yaml -f k8s/configmap.yaml
+kubectl delete secret piazza-secret
+gcloud container clusters delete piazza-cluster --zone europe-west2-a
+gcloud compute disks list            # confirm no leftover persistent disks
+```
+
+The Secret is created from the command line, so no secret value is ever
+committed. `k8s/secret.example.yaml` holds a placeholder only.

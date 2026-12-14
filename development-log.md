@@ -87,8 +87,16 @@ what it was used for; keep prompts and outputs private.
 
 
 ## Milestone 5 – Kubernetes deployment
-- **Date (UTC):**
-- **Work completed:**
-- **Key decision or problem:**
-- **Commits:**
-- **Sources / assistance:**
+- **Date (UTC):** 2026-12-14
+- **Work completed:** Added Kubernetes manifests for GKE: a Deployment with
+  one replica and the Recreate strategy, a PersistentVolumeClaim mounted at
+  /data for the SQLite file, a ConfigMap, a LoadBalancer Service and a Secret
+  example with placeholders only (the real secret is created with kubectl).
+  Completed the README with deployment, Pod-replacement, update and cleanup
+  instructions.
+- **Key decision or problem:** One replica and Recreate because SQLite is a
+  single file on a ReadWriteOnce disk, so only one Pod can write to it; this
+  costs brief downtime on updates and rules out horizontal scaling.
+- **Commits:** (see GitHub history)
+- **Sources / assistance:** Claude (Anthropic) wrote the manifests and guided
+  the steps; Week 7 lab material on Kubernetes on GCP.

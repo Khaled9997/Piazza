@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: piazza-config
+  labels:
+    app: piazza
+data:
+  PIAZZA_DATABASE_PATH: /data/piazza.db
+  PIAZZA_JWT_EXPIRE_MINUTES: "30"
